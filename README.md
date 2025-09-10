@@ -1,229 +1,202 @@
-# Booking.com Automation Test Challenge
+# Booking.com Selenium Automation
 
-This project contains automated test suites for booking.com using both Cypress and Selenium WebDriver. The tests follow a specific scenario to search for hotels in Porto with predetermined check-in and check-out dates.
+## Overview
 
-## 🎯 Test Scenario
+This project provides a robust set of Selenium WebDriver automated tests for the Booking.com website, implemented using JavaScript and the Page Object Model (POM) design pattern. The tests are designed to simulate user interactions, such as searching for hotels, handling dynamic pop-ups (like cookie consent and Genius modals), and extracting information from search results. The focus is on creating stable, maintainable, and reliable automation scripts.
 
-The automated tests perform the following steps:
+## Decisions Taken
 
-1. Navigate to https://www.booking.com
-2. Enter 'Porto' as destination in the search field
-3. Set check-in date to 1st of next month
-4. Set check-out date to 7th of next month
-5. Click Search button
-6. Print total number of properties found
-7. Verify check-in date is displayed correctly
-8. Verify check-out date is displayed correctly
-9. Print names of all properties found on the first page
+Here are the key decisions and approaches taken during the development of this automation suite:
 
-## 🏗️ Project Structure
+### **Why Selenium?**
+The choice to use Selenium WebDriver was primarily driven by extensive prior experience with the framework. This allowed for a quicker setup and focused effort on implementing robust test logic, leveraging existing knowledge to address automation challenges efficiently.
+
+### **Why JavaScript?**
+JavaScript was selected as the programming language for this project to provide an opportunity for practice and to enhance proficiency in a language where I'm not as comfortable as with Java or C#. This choice aimed to improve JavaScript skills while building a functional automation suite. It's important to note that Selenium WebDriver operations are inherently asynchronous, involving network calls to the browser, and all WebDriver methods return Promises. Therefore, `async/await` is essential for writing clean, readable, and maintainable test code, avoiding complex `.then()` chains.
+
+### **Page Object Model (POM)**
+The Page Object Model (POM) design pattern was adopted to make the codebase simpler and more reusable. By encapsulating elements and interactions specific to each page within dedicated page classes (e.g., `HomePage`, `SearchResultsPage`), the tests become more organized, easier to understand, and less prone to breaking changes when UI elements are modified. This separation of concerns makes the test suite scalable and easier to manage.
+
+### **Robust Element Interaction (Wrappers & Waits)**
+To ensure test stability and reliability, a set of wrapper methods was implemented in the `BasePage`. These wrappers abstract away common Selenium interactions (like `findElement`, `clickElement`, `sendKeysToElement`) and incorporate explicit waits. This ensures that elements are not only present in the DOM but also visible and clickable before any interaction, significantly reducing flaky tests caused by timing issues.
+
+**Genius Modal Handling**: A dynamic and efficient fail-safe mechanism was implemented to handle the "Genius modal" pop-up. Instead of relying on `try-catch` blocks, the system now proactively checks for the modal's existence by counting elements. If the modal is present, it is gracefully dismissed before proceeding with other interactions, ensuring uninterrupted test flow. This check is integrated into core interaction methods like `clickElement` and `sendKeysToElement` for comprehensive coverage.
+
+**Cookie Acceptance Logic**: A comprehensive cookie acceptance mechanism was developed. It first attempts to find and click the primary cookie acceptance button, waiting for it to be located, visible, and clickable. If the primary button is not found, it gracefully falls back to an alternative selector. This ensures that the test can proceed regardless of the specific cookie banner implementation.
+
+### **Selector Strategy**
+Wherever possible, `data-testid` attributes provided by the Booking.com website were prioritized for element selection. These attributes are generally more stable and less likely to change than CSS classes or other dynamic attributes, leading to more resilient selectors. When `data-testid` was not available or insufficient, more robust XPath selectors were crafted to target specific elements, such as the "Porto, Portugal" suggestion in the autocomplete dropdown or the "Next month" button using its `aria-label`.
+
+### **Clean Test Environment**
+To guarantee consistent test results and prevent interference from previous runs, a robust cache and cookie clearing mechanism was implemented. Each test execution now starts with a clean browser state. For debugging purposes, unique user data directories and remote debugging ports are generated for each run, preventing conflicts and allowing for simultaneous debugging sessions.
+
+### **Robust Data Extraction**
+The method for extracting property names from search results was enhanced with retry logic. This ensures that if initial attempts to retrieve all property names yield incomplete or empty results (due to potential loading delays), the operation is retried after a short delay until all expected data is successfully extracted. This makes the data extraction process more reliable and resilient to dynamic content loading.
+
+## Project Structure
 
 ```
 deus-challenge/
-├── cypress/
-│   ├── e2e/
-│   │   ├── booking-test.cy.js          # Main Cypress test
-│   │   └── booking-test-practical.cy.js # Alternative implementation
-│   └── support/
-│       ├── commands.js                  # Custom Cypress commands
-│       └── e2e.js                      # Cypress support file
 ├── selenium/
-│   └── test.js                         # Selenium WebDriver test
-├── cypress.config.js                  # Cypress configuration
-├── package.json                       # Dependencies and scripts
-└── README.md                          # This file
+│   ├── pages/
+│   │   ├── BasePage.js          # Base page with common functionality and wrappers
+│   │   ├── HomePage.js          # Home page interactions and search functionality
+│   │   └── SearchResultsPage.js # Search results page and data extraction
+│   └── test.js              # Main test file using Page Object Model
+├── package.json                 # Project dependencies and scripts
+└── README.md                    # This documentation
 ```
 
-## 🛠️ Technical Decisions
+## Prerequisites
 
-### Framework Choice
-- **Cypress**: Chosen for its excellent developer experience, built-in test runner, automatic waiting, and excellent debugging capabilities
-- **Selenium WebDriver**: Provides cross-browser compatibility and is industry standard for web automation
+Before running the tests, ensure you have the following installed:
 
-### Architecture Decisions
+- **Node.js** (LTS version recommended)
+- **npm** (Node Package Manager, usually comes with Node.js)
+- **Google Chrome browser** installed on your system
 
-1. **Date Calculation**: Dynamically calculates next month's 1st and 7th dates to ensure tests work regardless of when they're run
-2. **Selector Strategy**: Uses data-testid attributes and fallback to name/type selectors for robustness
-3. **Error Handling**: Implements proper waiting strategies and error handling for dynamic content
-4. **Cookie Handling**: Automatically handles cookie consent popups that may appear
+## Installation
 
-### Selector Strategy
-The tests use a hierarchical selector approach:
-1. Primary: `data-testid` attributes (most reliable)
-2. Secondary: `name` attributes for form fields
-3. Fallback: CSS selectors and element types
-
-## 📋 Prerequisites
-
-- Node.js (version 16 or higher)
-- npm or yarn
-- Chrome browser (for Selenium)
-
-## 🚀 Installation
-
-1. Clone or extract the project
-2. Navigate to the project directory:
+1. **Clone the repository:**
    ```bash
+   git clone <repository-url>
    cd deus-challenge
    ```
-3. Install dependencies:
+
+2. **Install dependencies:**
+   Navigate to the `deus-challenge` directory and install the required Node.js packages:
    ```bash
    npm install
    ```
 
-## ▶️ Running the Tests
+## How to Run Tests
 
-### Cypress Tests
+### Running the Main Test
 
-#### Interactive Mode (Recommended for Development)
-```bash
-npm run cypress:open
-```
-This opens the Cypress Test Runner where you can select and run tests interactively.
-
-#### Headless Mode
-```bash
-npm run cypress:run
-```
-Runs all Cypress tests in headless mode (faster, suitable for CI/CD).
-
-#### Headed Mode
-```bash
-npm run cypress:run:headed
-```
-Runs tests in headed mode (you can see the browser).
-
-### Selenium Tests
+To execute the primary Page Object Model test suite:
 
 ```bash
-npm run selenium:test
-```
-Runs the Selenium WebDriver test using Chrome.
-
-### Run All Tests
-```bash
-npm run test:all
-```
-Executes both Cypress and Selenium tests sequentially.
-
-## 🔧 Configuration
-
-### Cypress Configuration (`cypress.config.js`)
-- **baseUrl**: Set to `https://www.booking.com`
-- **viewportWidth/Height**: 1280x720 for consistent rendering
-- **defaultCommandTimeout**: 10 seconds for element interactions
-- **pageLoadTimeout**: 30 seconds for page loads
-
-### Selenium Configuration
-- **Browser**: Chrome with optimized options
-- **Window Size**: 1280x720
-- **Timeouts**: 10s implicit, 30s page load
-
-## 🚨 Known Limitations
-
-1. **Selector Brittleness**: Booking.com frequently changes their UI and selectors, requiring test updates
-2. **Anti-Bot Measures**: The site may implement CAPTCHA or rate limiting
-3. **Regional Differences**: Booking.com may show different interfaces based on location
-4. **Dynamic Content**: Property availability and pricing change constantly
-5. **Current Status**: Tests need selector updates to match current booking.com DOM structure
-
-## 📋 Current Test Status
-
-The project includes both traditional and Page Object Model (POM) implementations:
-
-### ✅ Completed Features
-- **Project Structure**: Complete with package.json, dependencies, and configuration
-- **Page Object Model**: Implemented for both Cypress and Selenium
-- **Test Framework**: Both Cypress and Selenium test suites created
-- **Documentation**: Comprehensive README with setup instructions
-
-### ⚠️ Current Issues
-- **Selector Updates Needed**: The tests use placeholder selectors that need to be updated to match booking.com's current DOM structure
-- **Dynamic UI**: Booking.com's interface changes frequently, requiring ongoing maintenance
-
-### 🔧 How to Make Tests Work
-
-1. **Inspect Current DOM**: Use browser dev tools to find current selectors
-2. **Update Selectors**: Replace placeholder selectors in page objects with actual ones
-3. **Test Incrementally**: Start with basic navigation, then add form interactions
-4. **Handle Dynamic Content**: Add proper waits and retry logic
-
-## 🔍 Troubleshooting
-
-### Common Issues
-
-1. **Tests Fail Due to Selectors**: 
-   - Booking.com frequently updates their UI
-   - Update selectors in the test files based on current DOM structure
-
-2. **Timeout Errors**:
-   - Increase timeout values in configuration
-   - Check internet connection and site availability
-
-3. **Cookie Popup Issues**:
-   - The test includes automatic cookie handling
-   - Manual intervention may be needed if popup logic changes
-
-4. **Date Selection Issues**:
-   - Ensure the calculated dates are valid
-   - Check if booking.com's calendar widget has changed
-
-### Debug Mode
-
-For Cypress:
-```bash
-npx cypress open --config video=true,screenshotOnRunFailure=true
+node selenium/test.js
 ```
 
-For Selenium, modify the test file to add:
-```javascript
-options.addArguments('--disable-headless'); // Remove headless mode
-```
+This command will:
+- Launch a Chrome browser
+- Navigate to Booking.com
+- Clear cookies and cache for a clean start
+- Handle cookie consent and Genius modals
+- Search for hotels in Porto, Portugal
+- Extract and display property information
+- Print results to the console
 
-## 📊 Test Output
+### Running Tests with Debugging
 
-Both test implementations will output:
-- Total number of properties found
-- Check-in date verification
-- Check-out date verification  
-- List of property names from the first results page
+To run the tests with the Node.js debugger attached, allowing you to set breakpoints and step through the code:
 
-Example output:
-```
-Total number of properties found: 25
-Check-in date displayed: 1
-Check-out date displayed: 7
-Property 1: Hotel Example Porto
-Property 2: Porto City Hotel
-...
-```
+1. **Start the debug script from your terminal:**
+   ```bash
+   npm run selenium:debug
+   ```
+   This command will start the test in debug mode and open a Chrome browser instance. The browser will pause at the first line of code or at any `debugger;` statements you've placed in the code.
 
-## 🧪 Test Maintenance
+2. **Attach your IDE's debugger:**
+   - **VS Code**: Go to the "Run and Debug" view (Ctrl+Shift+D or Cmd+Shift+D). Select "Attach to Node.js Process" or ensure your debugger automatically attaches to the specified remote debugging port.
+   - **Chrome DevTools**: Open `chrome://inspect` in your browser and click "Open dedicated DevTools for Node" when the process appears.
 
-To maintain these tests:
+3. **Control execution:**
+   You can then use the debugger controls (step over, step into, continue, etc.) to navigate through your test execution, inspect variables, and understand the flow.
 
-1. **Regular Execution**: Run tests regularly to catch UI changes
-2. **Selector Updates**: Update selectors when booking.com changes their DOM
-3. **Configuration Tuning**: Adjust timeouts based on site performance
-4. **Error Handling**: Enhance error handling for new edge cases
+### Alternative Debug Commands
 
-## 📝 Future Improvements
+- **Non-breaking debug mode:**
+  ```bash
+  npm run selenium:debug-chrome
+  ```
+  This starts the debugger without breaking at the first line, allowing the test to run normally while still providing debugging capabilities.
 
-1. **Page Object Model**: Implement POM for better maintainability
-2. **Data-Driven Testing**: Use external data files for test parameters
-3. **Cross-Browser Testing**: Extend Selenium tests to multiple browsers
-4. **CI/CD Integration**: Add GitHub Actions or similar for automated testing
-5. **Reporting**: Implement detailed test reporting with screenshots
-6. **Parallel Execution**: Configure tests to run in parallel for faster execution
+## Test Features
 
-## 🤝 Contributing
+### **Automated Popup Handling**
+- **Cookie Consent**: Automatically accepts cookies using multiple fallback selectors
+- **Genius Modal**: Dynamically detects and dismisses promotional modals
+- **Clean State**: Each test starts with cleared cache and cookies
 
-When updating tests:
-1. Maintain the existing test structure
-2. Update selectors carefully and test thoroughly
-3. Document any significant changes
-4. Ensure both Cypress and Selenium implementations work consistently
+### **Robust Element Interaction**
+- **Explicit Waits**: All interactions wait for elements to be visible and clickable
+- **Multiple Selectors**: Fallback strategies for different UI variations
+- **Error Handling**: Graceful degradation when elements are not found
 
-## 📄 License
+### **Data Extraction**
+- **Retry Logic**: Automatically retries data extraction if incomplete
+- **Multiple Selectors**: Tries various selectors to find property names
+- **Complete Validation**: Ensures all expected data is extracted before proceeding
 
-This project is created for demonstration purposes as part of a technical challenge.
+### **Search Functionality**
+- **Destination Selection**: Specifically targets "Porto, Portugal" from autocomplete
+- **Date Selection**: Navigates calendar and selects specific dates
+- **Results Verification**: Validates search parameters and extracts property information
+
+## Troubleshooting
+
+### Debug Tips
+
+- Use `debugger;` statements in your code to pause execution at specific points
+- Check the browser console for any JavaScript errors
+- Verify that Chrome is not being blocked by security software
+- Ensure you have a stable internet connection
+
+## Dependencies
+
+- **selenium-webdriver**: ^4.15.0 - Core Selenium WebDriver functionality
+- **chromedriver**: ^140.0.0 - Chrome browser driver for Selenium
+
+## Future Improvements
+
+This section outlines planned enhancements to make the automation suite more robust, configurable, and suitable for enterprise-level CI/CD integration.
+
+### **Configuration Management**
+- **Config File System**: Implement a centralized configuration file (JSON/YAML) to manage:
+  - Default timeouts for different operations (element waits, page loads, retries)
+  - Browser selection (Chrome, Firefox, Safari, Edge)
+  - Headless vs headed execution modes
+  - Test data parameters (destinations, dates, retry counts)
+  - Environment-specific settings (dev, staging, production)
+  - Logging levels and output formats
+
+### **Docker Integration**
+- **Containerized Execution**: Create Docker images to enable:
+  - Consistent test execution across different environments
+  - Easy integration with CI/CD pipelines (GitHub Actions, Jenkins, GitLab CI)
+  - Scalable parallel test execution
+  - Simplified setup and deployment
+  - Cross-platform compatibility
+
+### **Reporting and Analytics**
+- **Report Portal Integration**: Implement comprehensive reporting with:
+  - Real-time test execution feedback
+  - Historical test data and trends
+  - Test failure analysis and root cause identification
+  - Performance metrics and execution times
+  - Screenshot and video capture on failures
+  - Custom dashboards and notifications
+
+### **Additional Enhancements**
+- **Test Data Management**: Externalize test data to support multiple test scenarios
+- **Parallel Execution**: Support for running multiple test instances simultaneously
+- **API Integration**: Combine UI automation with API testing for comprehensive coverage
+- **Visual Regression Testing**: Implement screenshot comparison for UI validation
+- **Cross-Browser Testing**: Automated testing across multiple browser versions
+- **Mobile Testing**: Extend automation to mobile web and responsive design testing
+
+### **CI/CD Pipeline Integration**
+- **Automated Triggers**: Configure tests to run on:
+  - Pull request creation and updates
+  - Code commits to specific branches
+  - Scheduled nightly runs
+  - Manual triggers for specific test suites
+- **Quality Gates**: Implement test result-based deployment decisions
+- **Notification System**: Alert teams on test failures and performance regressions
+
+## Author
+
+Jonathan Mendes Carvalheiro
+

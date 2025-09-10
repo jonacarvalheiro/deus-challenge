@@ -4,24 +4,13 @@
   "description": "Automated testing project for booking.com using Cypress and Selenium",
   "main": "index.js",
   "scripts": {
-    "cypress:open": "cypress open",
-    "cypress:run": "cypress run",
-    "cypress:run:headed": "cypress run --headed",
-    "cypress:pom": "cypress run --spec 'cypress/e2e/booking-pom.cy.js'",
-    "cypress:pom:headed": "cypress run --headed --spec 'cypress/e2e/booking-pom.cy.js'",
     "selenium:test": "node selenium/test.js",
-    "selenium:pom": "node selenium/test-pom.js",
-    "selenium:debug": "node --inspect-brk selenium/test-pom.js",
-    "selenium:debug-chrome": "node --inspect selenium/test-pom.js",
-    "test:all": "npm run cypress:run && npm run selenium:test",
-    "test:pom": "npm run cypress:pom && npm run selenium:pom"
+    "selenium:debug": "node --inspect-brk selenium/test.js",
+    "selenium:debug-chrome": "node --inspect selenium/test.js"
   },
-  "keywords": ["automation", "testing", "cypress", "selenium", "booking"],
+  "keywords": ["automation", "testing", "selenium", "booking"],
   "author": "Jonathan Mendes Carvalheiro",
   "license": "MIT",
-  "devDependencies": {
-    "cypress": "^13.6.0"
-  },
   "dependencies": {
     "selenium-webdriver": "^4.15.0",
     "chromedriver": "^140.0.0"
